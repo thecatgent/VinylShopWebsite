@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Side A Records — Independent Vinyl</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #F5F0E8;
+      --plum: #1E1028;
+      --violet: #7B5CF0;
+      --red: #D44040;
+      --gold: #D4A32A;
+      --font-display: 'Syne', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--font-mono); background: var(--cream); color: var(--plum); overflow-x: hidden; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    button { font-family: var(--font-mono); }
+
+    /* ── NAV ── */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--cream);
+      border-bottom: 1px solid var(--plum);
+      padding: 0 48px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .nav-logo { display: flex; flex-direction: column; gap: 2px; text-decoration: none; }
+    .nav-logo-main { font-family: var(--font-display); font-weight: 800; font-size: 24px; color: var(--plum); line-height: 1; }
+    .nav-logo-sub { font-family: var(--font-mono); font-size: 11px; color: var(--violet); display: inline-block; transform: rotate(-1deg); letter-spacing: 0.04em; }
+    .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+    .nav-links a { font-size: 13px; color: var(--plum); text-decoration: none; letter-spacing: 0.03em; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--violet); }
+    .nav-cart-btn {
+      background: none; border: none; cursor: pointer;
+      font-size: 13px; color: var(--plum);
+      display: flex; align-items: center; gap: 6px;
+      padding: 0; letter-spacing: 0.03em;
+    }
+    .nav-cart-btn:hover { color: var(--violet); }
+    .cart-badge {
+      background: var(--violet); color: var(--cream);
+      font-size: 10px; width: 18px; height: 18px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; flex-direction: column; gap: 5px; padding: 4px; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: var(--plum); }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: var(--plum); flex-direction: column;
+      align-items: center; justify-content: center; gap: 36px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a { font-family: var(--font-display); font-weight: 800; font-size: 44px; color: var(--cream); text-decoration: none; transition: color 0.2s; }
+    .mobile-menu a:hover { color: var(--violet); }
+    .mobile-close { position: absolute; top: 24px; right: 28px; background: none; border: none; color: var(--cream); font-size: 28px; cursor: pointer; }
+
+    /* ── HERO ── */
+    .hero { display: grid; grid-template-columns: 55fr 45fr; min-height: calc(100vh - 72px); }
+    .hero-left { background: var(--cream); padding: 80px 64px; display: flex; flex-direction: column; justify-content: center; }
+    .hero-label { font-size: 10px; color: var(--violet); letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 36px; }
+    .hero-headline { font-family: var(--font-display); font-weight: 800; font-size: clamp(52px, 6vw, 80px); line-height: 1.0; color: var(--plum); margin-bottom: 48px; }
+    .hero-cta { font-size: 16px; color: var(--red); text-decoration: underline; text-underline-offset: 4px; transition: color 0.2s; }
+    .hero-cta:hover { color: var(--plum); }
+    .hero-right {
+      background: var(--plum);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 64px 48px; gap: 44px;
+    }
+
+    /* CSS Vinyl */
+    .vinyl-wrapper { position: relative; width: 280px; height: 280px; }
+    .vinyl-record {
+      width: 280px; height: 280px; border-radius: 50%; position: relative; cursor: pointer;
+      background: repeating-radial-gradient(circle at center, #12091e 0px, #1c1030 3px, #12091e 6px);
+      box-shadow: 0 0 0 2px #2e1e45, inset 0 0 60px rgba(0,0,0,0.5);
+      animation: spin 20s linear infinite;
+    }
+    .vinyl-record:hover { animation-play-state: paused; }
+    .vinyl-sheen {
+      position: absolute; inset: 0; border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.04) 40deg, transparent 80deg, rgba(255,255,255,0.02) 140deg, transparent 180deg, rgba(255,255,255,0.04) 220deg, transparent 260deg, rgba(255,255,255,0.02) 320deg, transparent 360deg);
+      pointer-events: none;
+    }
+    .vinyl-label {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 96px; height: 96px; border-radius: 50%; background: var(--cream);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 1;
+    }
+    .vinyl-label-main { font-family: var(--font-display); font-weight: 800; font-size: 11px; color: var(--plum); letter-spacing: 0.12em; }
+    .vinyl-label-sub { font-family: var(--font-mono); font-size: 7px; color: var(--violet); letter-spacing: 0.06em; margin-top: 2px; }
+    .vinyl-hole {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 10px; height: 10px; border-radius: 50%; background: var(--plum); z-index: 2;
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    .now-playing { text-align: center; }
+    .now-playing p { font-size: 12px; color: rgba(245,240,232,0.75); line-height: 2.0; }
+    .now-playing strong { color: var(--gold); }
+
+    /* ── NEW ARRIVALS ── */
+    .arrivals { padding: 96px 48px; }
+    .section-heading { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 5vw, 56px); color: var(--plum); line-height: 1; }
+    .section-heading.light { color: var(--cream); }
+    .section-sub { font-size: 13px; color: var(--violet); margin-top: 10px; }
+    .arrivals-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 24px; margin-top: 48px;
+      transition: opacity 0.35s ease;
+    }
+    .arrivals-grid.filtering { opacity: 0.3; }
+
+    /* Record card */
+    .record-card { cursor: default; outline: 2px solid transparent; transition: outline 0.2s; }
+    .record-card:hover { outline: 2px solid var(--violet); }
+    .record-card:hover .record-price { color: var(--gold); }
+    .record-art { width: 100%; aspect-ratio: 1; margin-bottom: 16px; }
+    .record-info { padding: 0 2px; }
+    .record-artist { font-family: var(--font-display); font-weight: 800; font-size: 16px; color: var(--plum); line-height: 1.2; margin-bottom: 4px; }
+    .record-album { font-size: 13px; color: var(--plum); opacity: 0.65; margin-bottom: 12px; }
+    .record-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .genre-pill { background: var(--violet); color: var(--cream); font-size: 10px; padding: 3px 8px; letter-spacing: 0.04em; }
+    .cond-badge { font-size: 10px; padding: 3px 8px; letter-spacing: 0.04em; }
+    .cond-nm { background: #1a4e28; color: #9ef0b0; }
+    .cond-vgp { background: #1a3352; color: #9dd0f5; }
+    .cond-vg { background: #3d2a0e; color: #f0d89a; }
+    .record-footer { display: flex; align-items: center; justify-content: space-between; }
+    .record-price { font-size: 16px; font-weight: 700; color: var(--plum); transition: color 0.2s; }
+    .atc-btn {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: var(--plum); color: var(--cream); border: none; cursor: pointer;
+      font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .atc-btn:hover { background: var(--violet); }
+    .atc-btn.pop { animation: atcPop 0.4s ease forwards; }
+    @keyframes atcPop {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(0.85); }
+      65%  { transform: scale(1.15); }
+      100% { transform: scale(1); }
+    }
+
+    /* ── GENRE BROWSER ── */
+    .genres { padding: 0 48px 96px; }
+    .genres-strip { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
+    .genres-strip::-webkit-scrollbar { display: none; }
+    .genre-tile {
+      flex-shrink: 0; width: 120px; height: 180px;
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 18px 0; cursor: pointer;
+      outline: 2px solid transparent; transition: outline 0.2s, transform 0.2s;
+    }
+    .genre-tile:hover { outline: 2px solid rgba(245,240,232,0.5); transform: translateY(-3px); }
+    .genre-tile.active { outline: 2px solid var(--gold); transform: translateY(-3px); }
+    .genre-tile-name {
+      font-family: var(--font-display); font-weight: 800; font-size: 17px;
+      color: var(--cream); writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 0.05em;
+    }
+    .genre-tile-count { font-size: 10px; color: rgba(245,240,232,0.55); }
+
+    /* ── STAFF PICKS ── */
+    .picks { background: var(--plum); padding: 96px 48px; }
+    .picks-head { display: inline-block; position: relative; margin-bottom: 72px; }
+    .picks-underline { position: absolute; bottom: -10px; left: 0; width: 100%; }
+    .picks-list { display: flex; flex-direction: column; }
+    .pick { padding: 48px 0; border-bottom: 1px solid rgba(245,240,232,0.12); max-width: 660px; }
+    .pick:nth-child(2) { margin-left: 24px; }
+    .pick:nth-child(3) { margin-left: 48px; }
+    .pick-staff { font-size: 11px; color: var(--violet); letter-spacing: 0.06em; margin-bottom: 6px; text-transform: uppercase; }
+    .pick-record { font-size: 13px; color: rgba(245,240,232,0.6); margin-bottom: 20px; }
+    .pick-quote { font-family: var(--font-display); font-weight: 800; font-size: 22px; line-height: 1.45; color: var(--cream); margin-bottom: 20px; font-style: italic; }
+    .pick-link { font-size: 13px; color: rgba(245,240,232,0.65); text-decoration: none; transition: color 0.2s; }
+    .pick-link:hover { color: var(--cream); }
+
+    /* ── EVENTS ── */
+    .events { padding: 96px 48px; position: relative; overflow: hidden; }
+    .events-bg {
+      position: absolute; inset: 0;
+      background: url('1.jpg') center/cover no-repeat;
+      opacity: 0.06; pointer-events: none;
+    }
+    .events-inner { position: relative; z-index: 1; }
+    .events-list { margin-top: 64px; border-top: 1px solid var(--plum); }
+    .event-row {
+      display: grid; grid-template-columns: 180px 1fr auto;
+      align-items: center; gap: 40px;
+      padding: 32px 16px; border-bottom: 1px solid var(--plum);
+      margin: 0 -16px; transition: background 0.2s;
+    }
+    .event-row:hover { background: rgba(123,92,240,0.07); }
+    .event-date { font-family: var(--font-display); font-weight: 800; font-size: 40px; color: var(--gold); line-height: 1; }
+    .event-date-sub { font-size: 11px; color: var(--plum); opacity: 0.55; margin-top: 4px; }
+    .event-name { font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--plum); margin-bottom: 6px; }
+    .event-desc { font-size: 13px; color: var(--plum); opacity: 0.65; line-height: 1.6; }
+    .ticket { font-size: 12px; font-weight: 700; padding: 8px 14px; white-space: nowrap; letter-spacing: 0.06em; }
+    .ticket-free { background: var(--gold); color: var(--plum); }
+    .ticket-paid { background: var(--plum); color: var(--cream); }
+
+    /* ── ABOUT ── */
+    .about { padding: 96px 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+    .about-photo { width: 100%; aspect-ratio: 2/3; object-fit: cover; object-position: center top; margin-bottom: 48px; }
+    .about-quote { border-left: 4px solid var(--gold); padding-left: 32px; }
+    .about-quote-text { font-family: var(--font-display); font-weight: 800; font-size: clamp(22px, 2.5vw, 36px); color: var(--plum); line-height: 1.25; }
+    .about-right { padding-top: 32px; }
+    .about-fact { margin-bottom: 52px; }
+    .about-fact-num { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 5vw, 64px); color: var(--plum); line-height: 1; margin-bottom: 8px; }
+    .about-fact-num.sm { font-size: clamp(28px, 3vw, 42px); }
+    .about-fact-label { font-size: 13px; color: var(--violet); letter-spacing: 0.05em; }
+    .about-img { width: 100%; aspect-ratio: 4/3; object-fit: cover; margin-top: 16px; }
+
+    /* ── NEWSLETTER ── */
+    .newsletter { background: var(--cream); padding: 96px 48px; border-top: 1px solid var(--plum); border-bottom: 1px solid var(--plum); }
+    .newsletter-inner { max-width: 560px; }
+    .nl-heading {
+      font-family: var(--font-display); font-weight: 800;
+      font-size: clamp(36px, 4vw, 48px); color: var(--plum); line-height: 1.1;
+      display: inline-block; transform: rotate(1.5deg); margin-bottom: 52px;
+    }
+    .nl-input {
+      display: block; width: 100%; padding: 16px;
+      font-family: var(--font-mono); font-size: 15px;
+      border: 2px solid var(--plum); background: var(--cream); color: var(--plum);
+      border-radius: 0; outline: none; margin-bottom: 12px;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .nl-input::placeholder { color: rgba(30,16,40,0.35); }
+    .nl-input:focus { border-color: var(--violet); }
+    .nl-btn {
+      display: block; width: 100%; padding: 16px;
+      background: var(--plum); color: var(--cream);
+      font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase;
+      border: none; cursor: pointer; transition: background 0.2s;
+    }
+    .nl-btn:hover { background: var(--violet); }
+    .nl-btn.success { background: var(--gold); color: var(--plum); }
+
+    /* ── FOOTER ── */
+    .footer { background: var(--plum); padding: 72px 48px 0; }
+    .footer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 48px; padding-bottom: 72px; border-bottom: 1px solid rgba(245,240,232,0.12); }
+    .footer-logo-main { font-family: var(--font-display); font-weight: 800; font-size: 30px; color: var(--cream); margin-bottom: 4px; }
+    .footer-logo-sub { font-family: var(--font-mono); font-size: 11px; color: var(--violet); display: inline-block; transform: rotate(-1deg); }
+    .footer-tagline { font-size: 12px; color: rgba(245,240,232,0.45); margin-top: 16px; line-height: 1.9; }
+    .footer-col-label { font-size: 10px; color: var(--violet); letter-spacing: 0.16em; text-transform: uppercase; margin-bottom: 20px; }
+    .footer-col p, .footer-col a { font-size: 13px; color: rgba(245,240,232,0.65); line-height: 2.1; text-decoration: none; display: block; }
+    .footer-col a:hover { color: var(--cream); }
+    .footer-strip { padding: 20px 0; text-align: center; }
+    .footer-strip p { font-size: 11px; color: rgba(245,240,232,0.35); }
+
+    /* ── CART SIDEBAR ── */
+    .cart-overlay {
+      position: fixed; inset: 0; z-index: 300;
+      background: rgba(30,16,40,0.65);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .cart-overlay.open { opacity: 1; pointer-events: all; }
+    .cart-sidebar {
+      position: fixed; top: 0; right: 0; z-index: 400;
+      width: 400px; max-width: 100vw; height: 100vh;
+      background: var(--cream); display: flex; flex-direction: column;
+      transform: translateX(100%); transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+    }
+    .cart-sidebar.open { transform: translateX(0); }
+    .cart-head { padding: 24px; border-bottom: 1px solid var(--plum); display: flex; align-items: center; justify-content: space-between; }
+    .cart-title { font-family: var(--font-display); font-weight: 800; font-size: 22px; color: var(--plum); }
+    .cart-x { background: none; border: none; font-size: 22px; cursor: pointer; color: var(--plum); padding: 0; }
+    .cart-body { flex: 1; overflow-y: auto; padding: 24px; }
+    .cart-empty { font-size: 13px; color: var(--plum); opacity: 0.45; text-align: center; padding: 56px 0; }
+    .cart-item { display: flex; gap: 14px; align-items: center; padding: 16px 0; border-bottom: 1px solid rgba(30,16,40,0.1); }
+    .ci-art { width: 52px; height: 52px; flex-shrink: 0; }
+    .ci-info { flex: 1; }
+    .ci-artist { font-family: var(--font-display); font-weight: 800; font-size: 13px; color: var(--plum); }
+    .ci-album { font-size: 11px; color: var(--plum); opacity: 0.55; margin-top: 2px; }
+    .ci-right { text-align: right; }
+    .ci-price { font-size: 14px; font-weight: 700; color: var(--plum); }
+    .ci-remove { font-size: 11px; color: var(--red); background: none; border: none; cursor: pointer; padding: 0; margin-top: 4px; display: block; }
+    .cart-foot { padding: 24px; border-top: 1px solid var(--plum); }
+    .cart-total-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+    .cart-total-label { font-size: 13px; color: var(--plum); }
+    .cart-total-amt { font-family: var(--font-display); font-weight: 800; font-size: 26px; color: var(--plum); }
+    .cart-checkout-btn { width: 100%; padding: 16px; background: var(--plum); color: var(--cream); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; border: none; cursor: pointer; transition: background 0.2s; }
+    .cart-checkout-btn:hover { background: var(--violet); }
+
+    /* ── REVEAL ── */
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1200px) {
+      .arrivals-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 900px) {
+      .about { grid-template-columns: 1fr; gap: 48px; }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 56px 24px; }
+      .hero-right { padding: 56px 24px; min-height: 420px; }
+      .arrivals { padding: 64px 20px; }
+      .arrivals-grid { grid-template-columns: 1fr; }
+      .genres { padding: 0 20px 64px; }
+      .picks { padding: 64px 20px; }
+      .pick:nth-child(2), .pick:nth-child(3) { margin-left: 0; }
+      .events { padding: 64px 20px; }
+      .event-row { grid-template-columns: 120px 1fr; gap: 20px; }
+      .ticket { display: none; }
+      .event-date { font-size: 28px; }
+      .about { padding: 64px 20px; }
+      .newsletter { padding: 64px 20px; }
+      .footer { padding: 56px 20px 0; }
+      .footer-grid { grid-template-columns: 1fr; gap: 36px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ───────────── NAV ───────────── -->
+<nav class="nav">
+  <a href="#" class="nav-logo">
+    <span class="nav-logo-main">SIDE A</span>
+    <span class="nav-logo-sub">records</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#arrivals">New Arrivals</a></li>
+    <li><a href="#genres">Genres</a></li>
+    <li><a href="#events">Events</a></li>
+    <li><a href="#about">About</a></li>
+    <li>
+      <button class="nav-cart-btn" id="cartBtn">
+        Cart <span class="cart-badge" id="cartCount">0</span>
+      </button>
+    </li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a href="#arrivals" class="mob-link">New Arrivals</a>
+  <a href="#genres" class="mob-link">Genres</a>
+  <a href="#events" class="mob-link">Events</a>
+  <a href="#about" class="mob-link">About</a>
+  <a href="#" id="mobileCartLink">Cart (0)</a>
+</div>
+
+<!-- ───────────── HERO ───────────── -->
+<section class="hero" id="hero">
+  <div class="hero-left">
+    <p class="hero-label">Now Spinning</p>
+    <h1 class="hero-headline">Find the record<br>you didn't know<br>you needed.</h1>
+    <a href="#arrivals" class="hero-cta">Browse new arrivals →</a>
+  </div>
+  <div class="hero-right">
+    <div class="vinyl-wrapper">
+      <div class="vinyl-record" id="vinylRecord" title="Hover to pause">
+        <div class="vinyl-sheen"></div>
+        <div class="vinyl-label">
+          <span class="vinyl-label-main">SIDE A</span>
+          <span class="vinyl-label-sub">records</span>
+        </div>
+        <div class="vinyl-hole"></div>
+      </div>
+    </div>
+    <div class="now-playing">
+      <p><strong>John Coltrane</strong></p>
+      <p>A Love Supreme</p>
+      <p>Jazz · 1965</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── NEW ARRIVALS ───────────── -->
+<section class="arrivals" id="arrivals">
+  <div class="section-header reveal">
+    <h2 class="section-heading">FRESH STOCK</h2>
+    <p class="section-sub">Updated every Tuesday.</p>
+  </div>
+  <div class="arrivals-grid" id="arrivalsGrid"></div>
+</section>
+
+<!-- ───────────── GENRE BROWSER ───────────── -->
+<section class="genres" id="genres">
+  <div class="genres-strip" id="genreStrip"></div>
+</section>
+
+<!-- ───────────── STAFF PICKS ───────────── -->
+<section class="picks" id="picks">
+  <div class="picks-head reveal">
+    <h2 class="section-heading light">STAFF PICKS</h2>
+    <svg class="picks-underline" height="18" viewBox="0 0 320 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M2 14 C50 4, 100 16, 150 9 C200 2, 250 15, 290 10 C305 7, 312 13, 318 10" stroke="#D4A32A" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    </svg>
+  </div>
+  <div class="picks-list">
+    <div class="pick reveal">
+      <p class="pick-staff">Maya Chen — Floor Manager</p>
+      <p class="pick-record">Prefab Sprout / Steve McQueen / 1985</p>
+      <p class="pick-quote">"A record so perfectly constructed it feels like architecture. Every song is both a room and a window. I come back to this every single autumn."</p>
+      <a href="#" class="pick-link">Listen on Bandcamp →</a>
+    </div>
+    <div class="pick reveal">
+      <p class="pick-staff">James Okoro — Buyer</p>
+      <p class="pick-record">Arthur Russell / World of Echo / 1986</p>
+      <p class="pick-quote">"Recorded in a bathroom, sounds like the inside of a dream. Nobody made records like this before or since. It's loneliness made into something beautiful."</p>
+      <a href="#" class="pick-link">Listen on Bandcamp →</a>
+    </div>
+    <div class="pick reveal">
+      <p class="pick-staff">Sara Lindqvist — Events</p>
+      <p class="pick-record">Broadcast / The Noise Made by People / 2000</p>
+      <p class="pick-quote">"Equal parts melancholy and rapture. The kind of album that changes your relationship to silence. Trish Keenan's voice is a whole instrument unto itself."</p>
+      <a href="#" class="pick-link">Listen on Bandcamp →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── EVENTS ───────────── -->
+<section class="events" id="events">
+  <div class="events-bg"></div>
+  <div class="events-inner">
+    <div class="section-header reveal">
+      <h2 class="section-heading">AT THE SHOP</h2>
+    </div>
+    <div class="events-list">
+      <div class="event-row">
+        <div>
+          <div class="event-date">MAY 3</div>
+          <div class="event-date-sub">Saturday · 11AM</div>
+        </div>
+        <div>
+          <div class="event-name">Record Swap Saturday</div>
+          <div class="event-desc">Bring up to 10 records to trade or sell. All genres welcome. Tables set up from 11AM–4PM.</div>
+        </div>
+        <div><span class="ticket ticket-free">FREE</span></div>
+      </div>
+      <div class="event-row">
+        <div>
+          <div class="event-date">MAY 17</div>
+          <div class="event-date-sub">Saturday · 7PM</div>
+        </div>
+        <div>
+          <div class="event-name">Live In-Store: The Midnight Collective</div>
+          <div class="event-desc">Jazz trio playing deep cuts from the Blue Note back catalog. Limited standing room — arrive early.</div>
+        </div>
+        <div><span class="ticket ticket-paid">$12</span></div>
+      </div>
+      <div class="event-row">
+        <div>
+          <div class="event-date">JUN 7</div>
+          <div class="event-date-sub">Saturday · 3PM</div>
+        </div>
+        <div>
+          <div class="event-name">Listening Session: Krautrock Essentials</div>
+          <div class="event-desc">Deep-dive listening party curated by James. Can, Neu!, Cluster, Harmonia. Bring your ears.</div>
+        </div>
+        <div><span class="ticket ticket-free">FREE</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── ABOUT ───────────── -->
+<section class="about" id="about">
+  <div class="about-left">
+    <img src="3.jpeg" alt="Playing records on a turntable" class="about-photo">
+    <div class="about-quote reveal">
+      <p class="about-quote-text">"We believe every record is a letter from someone who needed to be heard. Our job is to make sure it finds the right reader."</p>
+    </div>
+  </div>
+  <div class="about-right">
+    <div class="about-fact reveal">
+      <div class="about-fact-num">2011</div>
+      <div class="about-fact-label">Year we opened</div>
+    </div>
+    <div class="about-fact reveal">
+      <div class="about-fact-num">40,000+</div>
+      <div class="about-fact-label">Records in stock</div>
+    </div>
+    <div class="about-fact reveal">
+      <div class="about-fact-num sm">Walk-ins<br>welcome</div>
+      <div class="about-fact-label">No appointment needed</div>
+    </div>
+    <img src="2.webp" alt="Vinyl record collection" class="about-img reveal">
+  </div>
+</section>
+
+<!-- ───────────── NEWSLETTER ───────────── -->
+<section class="newsletter" id="newsletter">
+  <div class="newsletter-inner">
+    <h2 class="nl-heading">Get the<br>weekly drop.</h2>
+    <form id="nlForm">
+      <input type="email" class="nl-input" placeholder="your@email.com" required>
+      <button type="submit" class="nl-btn" id="nlBtn">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<!-- ───────────── FOOTER ───────────── -->
+<footer class="footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <div class="footer-logo-main">SIDE A</div>
+      <div class="footer-logo-sub">records</div>
+      <p class="footer-tagline">Independent vinyl record shop.<br>Est. 2011. Brooklyn, NY.</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-label">Hours & Location</div>
+      <p>Mon–Fri: 11AM – 8PM</p>
+      <p>Sat: 10AM – 9PM</p>
+      <p>Sun: 12PM – 6PM</p>
+      <p style="margin-top:14px;opacity:.8">218 Ridgewood Ave<br>Brooklyn, NY 11237</p>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-label">Quick Links</div>
+      <a href="#arrivals">New Arrivals</a>
+      <a href="#genres">Browse Genres</a>
+      <a href="#events">Events</a>
+      <a href="#about">About Us</a>
+      <a href="#">Sell Your Records</a>
+      <a href="#">Gift Cards</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-label">Find Us</div>
+      <a href="#">Instagram</a>
+      <a href="#">Discogs</a>
+      <a href="#">Bandcamp</a>
+      <a href="#">Spotify Playlist</a>
+    </div>
+  </div>
+  <div class="footer-strip">
+    <p>Playing records since 2011 — Brooklyn, NY</p>
+  </div>
+</footer>
+
+<!-- ───────────── CART ───────────── -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-head">
+    <span class="cart-title">Your Cart</span>
+    <button class="cart-x" id="cartClose">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <p class="cart-empty">Your cart is empty.</p>
+  </div>
+  <div class="cart-foot">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-amt" id="cartTotal">$0.00</span>
+    </div>
+    <button class="cart-checkout-btn">Checkout →</button>
+  </div>
+</div>
+
+<script>
+/* ── DATA ── */
+const RECORDS = [
+  { id:1, artist:'John Coltrane',  album:'A Love Supreme',            genre:'Jazz',       year:1965, price:38, condition:'NM',  color:'#2d1f5e' },
+  { id:2, artist:'Marvin Gaye',    album:"What's Going On",           genre:'Soul',       year:1971, price:45, condition:'VG+', color:'#5c1a2a' },
+  { id:3, artist:'Can',            album:'Tago Mago',                  genre:'Krautrock',  year:1971, price:52, condition:'VG+', color:'#1a3a4a' },
+  { id:4, artist:'Brian Eno',      album:'Ambient 1: Music for Airports', genre:'Ambient', year:1978, price:28, condition:'VG',  color:'#1e2d1a' },
+  { id:5, artist:'The Clash',      album:'London Calling',             genre:'Punk',       year:1979, price:35, condition:'VG+', color:'#3a1a1a' },
+  { id:6, artist:'De La Soul',     album:'3 Feet High and Rising',     genre:'Hip-Hop',    year:1989, price:42, condition:'NM',  color:'#1a2e3a' },
+  { id:7, artist:'Glenn Gould',    album:'Goldberg Variations',        genre:'Classical',  year:1981, price:22, condition:'NM',  color:'#2a2010' },
+  { id:8, artist:'Aphex Twin',     album:'Selected Ambient Works',     genre:'Electronic', year:1992, price:48, condition:'VG+', color:'#1f1040' },
+];
+
+const GENRES = [
+  { name:'Jazz',       color:'#2d1f5e', count:312 },
+  { name:'Soul',       color:'#5c1a2a', count:248 },
+  { name:'Krautrock',  color:'#1a3a4a', count:89  },
+  { name:'Ambient',    color:'#1e2d1a', count:134 },
+  { name:'Punk',       color:'#3a1a1a', count:201 },
+  { name:'Hip-Hop',    color:'#1a2e3a', count:176 },
+  { name:'Classical',  color:'#2a2010', count:423 },
+  { name:'Electronic', color:'#1f1040', count:298 },
+];
+
+/* ── CART ── */
+let cart = JSON.parse(localStorage.getItem('sideA_cart') || '[]');
+
+function saveCart() { localStorage.setItem('sideA_cart', JSON.stringify(cart)); }
+
+function updateCartUI() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartCount').textContent = count;
+  document.getElementById('mobileCartLink').textContent = `Cart (${count})`;
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById('cartTotal').textContent = `$${total.toFixed(2)}`;
+  const body = document.getElementById('cartBody');
+  if (!cart.length) {
+    body.innerHTML = '<p class="cart-empty">Your cart is empty.</p>';
+    return;
+  }
+  body.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="ci-art" style="background:${item.color}"></div>
+      <div class="ci-info">
+        <div class="ci-artist">${item.artist}</div>
+        <div class="ci-album">${item.album}</div>
+      </div>
+      <div class="ci-right">
+        <div class="ci-price">$${item.price}</div>
+        <button class="ci-remove" onclick="removeFromCart(${item.id})">Remove</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id, btn) {
+  const rec = RECORDS.find(r => r.id === id);
+  const ex = cart.find(i => i.id === id);
+  if (ex) ex.qty++;
+  else cart.push({ ...rec, qty: 1 });
+  saveCart();
+  updateCartUI();
+  btn.classList.remove('pop');
+  void btn.offsetWidth; // reflow
+  btn.classList.add('pop');
+  btn.addEventListener('animationend', () => btn.classList.remove('pop'), { once: true });
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+  updateCartUI();
+}
+
+/* ── RENDER RECORDS ── */
+function condClass(c) { return c === 'NM' ? 'cond-nm' : c === 'VG+' ? 'cond-vgp' : 'cond-vg'; }
+
+function renderRecords(list) {
+  const grid = document.getElementById('arrivalsGrid');
+  grid.classList.add('filtering');
+  setTimeout(() => {
+    grid.innerHTML = (list || RECORDS).map(r => `
+      <div class="record-card" data-genre="${r.genre}">
+        <div class="record-art" style="background:${r.color}"></div>
+        <div class="record-info">
+          <div class="record-artist">${r.artist}</div>
+          <div class="record-album">${r.album}</div>
+          <div class="record-meta">
+            <span class="genre-pill">${r.genre}</span>
+            <span class="cond-badge ${condClass(r.condition)}">${r.condition}</span>
+          </div>
+          <div class="record-footer">
+            <span class="record-price">$${r.price}</span>
+            <button class="atc-btn" onclick="addToCart(${r.id}, this)" aria-label="Add ${r.artist} to cart">+</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    grid.classList.remove('filtering');
+  }, 180);
+}
+
+/* ── GENRE FILTER ── */
+let activeGenre = null;
+
+function renderGenres() {
+  document.getElementById('genreStrip').innerHTML = GENRES.map(g => `
+    <div class="genre-tile" style="background:${g.color}" data-genre="${g.name}" onclick="filterGenre('${g.name}', this)">
+      <span class="genre-tile-name">${g.name}</span>
+      <span class="genre-tile-count">${g.count} records</span>
+    </div>
+  `).join('');
+}
+
+function filterGenre(name, tile) {
+  document.querySelectorAll('.genre-tile').forEach(t => t.classList.remove('active'));
+  if (activeGenre === name) {
+    activeGenre = null;
+    renderRecords();
+  } else {
+    activeGenre = name;
+    tile.classList.add('active');
+    renderRecords(RECORDS.filter(r => r.genre === name));
+  }
+}
+
+/* ── CART DRAWER ── */
+function openCart() {
+  document.getElementById('cartSidebar').classList.add('open');
+  document.getElementById('cartOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  document.getElementById('cartSidebar').classList.remove('open');
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('cartBtn').addEventListener('click', openCart);
+document.getElementById('cartClose').addEventListener('click', closeCart);
+document.getElementById('cartOverlay').addEventListener('click', closeCart);
+document.getElementById('mobileCartLink').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('mobileMenu').classList.remove('open');
+  openCart();
+});
+
+/* ── MOBILE MENU ── */
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.add('open');
+});
+document.getElementById('mobileClose').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.remove('open');
+});
+document.querySelectorAll('.mob-link').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('open'));
+});
+
+/* ── NEWSLETTER ── */
+document.getElementById('nlForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const btn = document.getElementById('nlBtn');
+  btn.textContent = "You're in.";
+  btn.classList.add('success');
+  setTimeout(() => {
+    btn.textContent = 'Subscribe';
+    btn.classList.remove('success');
+    e.target.reset();
+  }, 3200);
+});
+
+/* ── INTERSECTION OBSERVER ── */
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.1 });
+
+/* ── INIT ── */
+renderRecords();
+renderGenres();
+updateCartUI();
+requestAnimationFrame(() => {
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+});
+</script>
+</body>
+</html>
